@@ -228,6 +228,16 @@ export function wrapCaption(text: string, maxChars: number): string[] {
   return lines
 }
 
+/** Lumo: is this text right-to-left (Hebrew, Arabic…)? More RTL letters
+ *  than Latin ones. A line such as "77sense · חתימת ריח" starts with Latin
+ *  letters yet reads right to left, so the first letter alone cannot say. */
+export function isRtlText(text: string): boolean {
+  const rtl = (text.match(/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/gu) ?? []).length
+  if (rtl === 0) return false
+  const ltr = (text.match(/[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/gu) ?? []).length
+  return rtl > ltr
+}
+
 export function hexToRgba(hex: string, alpha: number): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex)
   if (!m) return hex
@@ -921,6 +931,10 @@ export function drawCaptions(
       })
       let y = top
       let markerWordIndex = 0
+      // (Lumo: Hebrew and Arabic lines are laid out right to left, so a Latin
+      // word in them lands where it is read; the line stays centred.)
+      const prevDirection = ctx.direction
+      ctx.direction = isRtlText(text) ? 'rtl' : 'ltr'
       for (const line of lines) {
         const lw = ctx.measureText(line).width
         const lx = lineX(lw)
@@ -991,6 +1005,7 @@ export function drawCaptions(
         }
         y += lineHeight
       }
+      ctx.direction = prevDirection
       ctx.restore()
       if (capXf) ctx.restore()
       if (blend) ctx.globalCompositeOperation = 'source-over'
