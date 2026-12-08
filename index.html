@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumo: edit your videos with Claude Code</title>
+<meta name="description" content="A video editor on your own computer that Claude Code edits for you. Write notes at the exact second, Claude makes the change, you approve.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root {
+    --bg: #0b0b0b; --raised: #151515; --line: #262626;
+    --text: #f4f4f2; --dim: #a3a3a0; --accent: #b6f067; --on-accent: #142208;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 24px 56px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 64px; }
+  header img { width: 40px; height: 40px; border-radius: 10px; }
+  header strong { font-size: 20px; letter-spacing: -0.01em; }
+  header a { margin-left: auto; color: var(--dim); text-decoration: none; font-size: 14px; }
+  header a:hover { color: var(--text); }
+  h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 20px; font-weight: 700; }
+  .lead { font-size: 19px; color: var(--dim); margin: 0 0 36px; max-width: 34em; }
+  .lead b { color: var(--text); font-weight: 600; }
+  .downloads { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px;
+    border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none;
+    border: 1px solid var(--line); color: var(--text); background: var(--raised);
+    transition: border-color .15s, transform .15s;
+  }
+  .btn:hover { border-color: #3a3a3a; transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .btn svg { width: 18px; height: 18px; }
+  .small { font-size: 13px; color: var(--dim); margin: 14px 0 0; }
+  .small code { font-size: 12px; }
+  section { margin-top: 72px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 600; margin: 0 0 18px; }
+  .code {
+    position: relative; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 18px 56px 18px 20px; font: 14px/1.7 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text);
+    overflow-x: auto; white-space: pre;
+  }
+  .code .c { color: var(--dim); }
+  .copy {
+    position: absolute; top: 12px; right: 12px; height: 30px; padding: 0 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--dim); font: 600 12px/1 inherit; cursor: pointer;
+  }
+  .copy:hover { color: var(--text); }
+  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: s; }
+  ol.steps li {
+    counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start;
+    background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px;
+  }
+  ol.steps li::before {
+    content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+  ol.steps b { display: block; margin-bottom: 2px; }
+  ol.steps span { color: var(--dim); font-size: 15px; }
+  ol.steps code, .small code, p code { background: #1f1f1f; border-radius: 6px; padding: 1px 6px; font-size: 13px; color: var(--text); }
+  footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+  footer a { color: var(--dim); }
+  footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="" width="40" height="40">
+    <strong>Lumo</strong>
+    <a href="https://github.com/yakir28/lumo-editor">GitHub</a>
+  </header>
+
+  <h1>Edit your videos with Claude Code.</h1>
+  <p class="lead">A video editor that runs on your own computer. Open a project folder in Claude Code and say <b>“edit this video”</b>. Then leave notes at the exact second you want changed, and Claude fixes them. You approve every change.</p>
+
+  <div class="downloads">
+    <a class="btn primary" href="https://github.com/yakir28/lumo-editor/releases/latest/download/Lumo-1.1.0-arm64.dmg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+      Download for Mac (Apple Silicon)
+    </a>
+    <a class="btn" href="https://github.com/yakir28/lumo-editor/releases/latest/download/Lumo-1.1.0-x64.dmg">Mac (Intel)</a>
+  </div>
+  <p class="small">Free and open source. Not code-signed yet: the first time, right-click Lumo in Applications and choose <b>Open</b>.</p>
+
+  <section>
+    <h2>Add it to Claude Code</h2>
+    <div class="code" id="cmd"><span class="c"># in Claude Code</span>
+/plugin marketplace add yakir28/lumo-editor
+/plugin install lumo-editor@lumo-editor<button class="copy" type="button" data-copy="/plugin marketplace add yakir28/lumo-editor&#10;/plugin install lumo-editor@lumo-editor">Copy</button></div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><div><b>Ask for an edit</b><span>Open a folder with a video in Claude Code and say “edit this video”. Lumo opens it and keeps its project beside it, in <code>lumo/</code>.</span></div></li>
+      <li><div><b>Leave notes at the second</b><span>Watch it in Lumo. In the Notes tab, type what should change: the second is taken the moment you start typing.</span></div></li>
+      <li><div><b>Approve the draft</b><span>Claude makes each change as a draft and answers your note. You watch only what changed, then accept or reject it.</span></div></li>
+    </ol>
+  </section>
+
+  <footer>
+    Lumo is built on <a href="https://github.com/TensaikunYT/SnippStudio">SnippStudio</a> (GPL-3.0). Everything runs on your computer: no account, no cloud.
+  </footer>
+</main>
+<script>
+  for (const b of document.querySelectorAll('[data-copy]')) {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied' } catch { b.textContent = 'Select and copy' }
+      setTimeout(() => (b.textContent = 'Copy'), 1600)
+    })
+  }
+</script>
+</body>
+</html>
