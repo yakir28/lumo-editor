@@ -70,8 +70,9 @@ test('table: shapes are added on the left; a selected shape is set in the Clip t
   assert.ok(text.includes('<ShapesTab show='))
   assert.equal(/ShapeSettings|MarkWordControls/.test(text), false)
   assert.equal(/ShapesTab|shapes\.add/.test(code('components/inspector/fx-tab.tsx')), false, 'no shapes in Effects')
-  // Selecting a shape opens the Clip tab; the left panel does not jump.
-  assert.ok(code('components/Inspector.tsx').includes("if (primaryCaption && primaryIsShape) setTab('clip')"))
+  // Selecting a shape opens the Clip tab (unless the Notes tab, Lumo's main
+  // one, is open); the left panel does not jump.
+  assert.ok(code('components/Inspector.tsx').includes("if (primaryCaption && primaryIsShape) jumpTo('clip')"))
 })
 
 test('table: the looks’ tiles are browsed in Filters only; the Color card keeps the look, its strength and a way to the tiles', () => {

@@ -25,10 +25,10 @@ export function helpFileName(which: HelpFile, lang: 'en' | 'tr', packaged: boole
 }
 
 /** The folder the licence files and docs/ sit in: the repository in a source
- *  build; beside the program when packaged (macOS: the .app's Contents,
- *  electron-builder's extraFiles). */
+ *  build; beside the program when packaged (macOS: the .app's Contents/Resources). */
 export function besideProgram(packaged: boolean, execPath: string, appPath: string, platform: string = process.platform): string {
   if (!packaged) return appPath
   const dir = path.dirname(execPath)
-  return platform === 'darwin' ? path.dirname(dir) : dir
+  // (macOS: Contents/Resources, where a signed app keeps them; Lumo.)
+  return platform === 'darwin' ? path.join(path.dirname(dir), 'Resources') : dir
 }

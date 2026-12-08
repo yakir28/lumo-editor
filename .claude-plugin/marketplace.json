@@ -1,0 +1,14 @@
+{
+  "name": "lumo-editor",
+  "owner": {
+    "name": "Lumo"
+  },
+  "description": "Lumo: edit your videos with Claude Code. Notes at exact seconds, edits as drafts you approve.",
+  "plugins": [
+    {
+      "name": "lumo-editor",
+      "source": "./claude-plugin/plugins/lumo-editor",
+      "description": "Connects Claude Code to the open Lumo editor: work notes at exact seconds, edits as drafts you approve."
+    }
+  ]
+}

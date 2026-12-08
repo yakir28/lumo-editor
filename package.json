@@ -1,7 +1,7 @@
 {
   "name": "snipp",
   "version": "1.1.0",
-  "description": "A local video editor for Windows that works with the AI agent you already use: timeline, on-device subtitles, code clips, export up to 4K.",
+  "description": "Lumo: a local video editor that works with the AI agent you already use: timeline, on-device subtitles, code clips, export up to 4K.",
   "private": true,
   "overrides": {
     "sharp": "0.35.4"

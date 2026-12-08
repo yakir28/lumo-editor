@@ -281,6 +281,8 @@ const api = {
   /** The project the app was launched with, if any. Claimed once, on mount —
    *  a push at page-load time arrives before React is listening. */
   takePendingProject: (): Promise<string | null> => ipcRenderer.invoke('project:pending-open'),
+  /** Lumo: the video the window was opened for (`--edit-video`), once, and its project file. */
+  takePendingVideo: (): Promise<{ file: ImportedFile; project: string } | null> => ipcRenderer.invoke('video:pending'),
   onOpenProject: (cb: (path: string) => void): void => {
     ipcRenderer.on('app:open-project', (_e, p: string) => {
       if (typeof p === 'string') cb(p)

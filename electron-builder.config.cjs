@@ -26,6 +26,24 @@ const notaryEnv = (env) =>
  *  finds it. None: an ad-hoc signature ('-'), so the arm64 build runs on the
  *  Mac it was built on (an unsigned arm64 binary does not run at all); it is
  *  not a signature Gatekeeper trusts on another Mac. */
+// The licences and guides, beside the program (Faz 9 audit patch P, P1). On
+// macOS they go in Contents/Resources (Lumo): a loose file in Contents itself
+// stops the app from being signed (help-files.ts besideProgram reads there).
+const BESIDE = [
+  { from: 'LICENSE', to: 'LICENSE.txt' },
+  { from: 'THIRD-PARTY-NOTICES.md', to: 'THIRD-PARTY-NOTICES.md' },
+  { from: 'licenses', to: 'licenses' },
+  // The guides the Settings window's Help page opens (TERMINAL-YOK-PLAN.md).
+  { from: 'docs', to: 'docs' }
+]
+const RESOURCES = [
+  // The one speech model (decision 7): the multilingual medium set, copied
+  // from models/ by scripts/package/models.mjs. Nothing is downloaded.
+  { from: 'models-dist', to: 'models', filter: ['**/*', '!README.md'] },
+  { from: 'vendor/three', to: 'three' },
+  { from: 'resources/kod-sablonlari', to: 'kod-sablonlari' }
+]
+
 const macIdentity = (env) => (env.CSC_LINK || env.CSC_NAME ? undefined : '-')
 
 module.exports = {
@@ -60,21 +78,10 @@ module.exports = {
   // own (GPL-3.0), the notices, and licenses/ (the standard texts the notices
   // name, and every shipped package's own licence file:
   // scripts/yayin/notices.mjs). scripts/package/check.mjs checks them.
-  extraFiles: [
-    { from: 'LICENSE', to: 'LICENSE.txt' },
-    { from: 'THIRD-PARTY-NOTICES.md', to: 'THIRD-PARTY-NOTICES.md' },
-    { from: 'licenses', to: 'licenses' },
-    // The guides the Settings window's Help page opens (TERMINAL-YOK-PLAN.md).
-    { from: 'docs', to: 'docs' }
-  ],
-  extraResources: [
-    // The one speech model (decision 7): the multilingual medium set, copied
-    // from models/ by scripts/package/models.mjs. Nothing is downloaded.
-    { from: 'models-dist', to: 'models', filter: ['**/*', '!README.md'] },
-    { from: 'vendor/three', to: 'three' },
-    { from: 'resources/kod-sablonlari', to: 'kod-sablonlari' }
-  ],
+  // (extraFiles per platform below: Windows and Linux beside the program.)
+  extraResources: RESOURCES,
   win: {
+    extraFiles: BESIDE,
     icon: 'build/icon.ico',
     target: ['nsis']
   },
@@ -83,6 +90,7 @@ module.exports = {
     // build/icon.icns: scripts/package/icons-posix.mjs (from the 256 px icon,
     // enlarged: a 1024 px master is the user's to draw).
     icon: 'build/icon.icns',
+    extraResources: [...RESOURCES, ...BESIDE],
     category: 'public.app-category.video',
     // Two downloads, one per chip (the 1 GB model is not doubled).
     target: [
@@ -104,6 +112,7 @@ module.exports = {
   },
   // ---- Linux (phase 10b.5; report section 2b). Prepared, not built here. ----
   linux: {
+    extraFiles: BESIDE,
     icon: 'build/icon-1024.png',
     target: [
       { target: 'AppImage', arch: ['x64'] },

@@ -86,6 +86,9 @@ export interface EditorWindowState {
   /** A film folder this window was opened for (VideoHub's "Snipp'te aç") and
    *  the project file it is saved to, claimed once by the page. */
   pendingFilm: { folder: string; project: string } | null
+  /** Lumo: a video this window was opened for (`--edit-video=<file>`, the
+   *  Claude Code plugin) and the project file it is saved to, claimed once. */
+  pendingVideo: { file: string; project: string } | null
   /** Code film folders this window was not allowed to run yet and waits for
    *  the user's answer about (security patch, item 6; film-trust.ts): path
    *  key → the folder, why it was met, and who waits for the answer. */
@@ -116,6 +119,7 @@ export function newEditorWindowState(initialProjectPath: string | null = null): 
     crashed: false,
     diskStamps: new Map(),
     pendingFilm: null,
+    pendingVideo: null,
     trustAsks: new Map()
   }
 }

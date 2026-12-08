@@ -107,3 +107,9 @@
 /* One-frame notes too close to tell apart: one mark with their count (ONIZLEME-UYGULA-PLAN.md, K6). */
 .tl-note-block.group { cursor: pointer; justify-content: center; padding: 0; }
 .tl-note-block.group .num { color: var(--text); }
+
+/* Lumo: the quick note box at the top of the Notes tab. */
+.note-quick { border: var(--border-w) solid var(--line); }
+.note-quick-time { color: var(--accent-text); font-weight: 600; }
+.note-quick .note-quick-text { min-height: 72px; resize: vertical; user-select: text; }
+.note-quick .note-quick-text:focus { border-color: var(--accent-line); }

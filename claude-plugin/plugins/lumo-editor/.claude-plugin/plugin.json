@@ -1,0 +1,7 @@
+{
+  "name": "lumo-editor",
+  "version": "0.1.0",
+  "description": "Connects Claude Code to the open Lumo editor: read the work notes written at exact seconds of the video, make the changes as a draft, and let the user approve them.",
+  "author": { "name": "Lumo" },
+  "license": "GPL-3.0-or-later"
+}

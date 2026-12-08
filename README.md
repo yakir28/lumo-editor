@@ -1,4 +1,18 @@
-# SnippStudio
+# Lumo
+
+**Lumo edits your videos with Claude Code.** Open a project folder in Claude
+Code, say "edit this video", leave notes at the exact second you want changed,
+and approve each change. Website: https://yakir28.github.io/lumo-editor/
+
+```text
+/plugin marketplace add yakir28/lumo-editor
+/plugin install lumo-editor@lumo-editor
+```
+
+The app: download it from [Releases](https://github.com/yakir28/lumo-editor/releases)
+(macOS, not code-signed yet: right-click → Open the first time). The plugin
+lives in [`claude-plugin/`](claude-plugin/). Lumo is a fork of
+[SnippStudio](https://github.com/TensaikunYT/SnippStudio) (GPL-3.0).
 
 [Türkçe](README.tr.md)
 
@@ -10,7 +24,7 @@ changed before you accept it.
 No account, no cloud, no telemetry. Editing, subtitles, effects and export all
 happen locally; the app itself never goes online.
 
-Windows · GPL-3.0-or-later · *SnippStudio is a working title.*
+Windows · GPL-3.0-or-later · *Lumo is a working title.*
 
 ![The editor with media on the timeline](docs/images/editor.png)
 
@@ -48,24 +62,24 @@ The full user guide is in [`docs/guide.md`](docs/guide.md)
 
 ## Working with an agent
 
-Turn on **Agent access** in the top bar. SnippStudio runs a
+Turn on **Agent access** in the top bar. Lumo runs a
 small MCP server on `127.0.0.1` only, with a token; the agent gets a handful of
 tools (`project`, `transcript`, `frames`, `changes`, `analyze`, `edit`,
 `notes`, `job`, `code_clip`). Its edits gather in one draft you can preview,
 accept in part or reject; "back to before the agent" is one undo step.
 Claude Code (or Codex) is added once in **Settings → Agent connection**, which
 copies the command; from then on every Claude Code chat has the tools while
-SnippStudio is open. The agent works from its own chat: SnippStudio has no
+Lumo is open. The agent works from its own chat: Lumo has no
 terminal of its own and never starts an agent.
 
 | Agent | State |
 |---|---|
 | Claude Code | tested |
 | Codex | experimental, unverified |
-| OpenCode | experimental, unverified (you start it with the settings SnippStudio gives you) |
+| OpenCode | experimental, unverified (you start it with the settings Lumo gives you) |
 | Antigravity | experimental, never tried with a real install |
 
-The agent is your own program with your own account: SnippStudio never reads,
+The agent is your own program with your own account: Lumo never reads,
 keeps or types its keys, and makes no AI calls of its own. It does not tell the
 agent how to draw an animation either; it plays whatever page the agent
 writes. What goes to the agent and what does not:
@@ -73,7 +87,7 @@ writes. What goes to the agent and what does not:
 
 ## Install
 
-Download the installer (`SnippStudio Setup <version>.exe`) or the zipped
+Download the installer (`Lumo Setup <version>.exe`) or the zipped
 folder from the Releases page and check it against `SHA256SUMS.txt`.
 
 - **The installer is not code-signed**, so Windows SmartScreen warns before

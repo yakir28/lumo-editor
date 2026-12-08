@@ -185,6 +185,11 @@ export const STRINGS_3C = {
 
   // ---- 3c.1 the Notes tab (components/NotesPanel.tsx) ------------------------------
   'notes.title': { en: 'Work notes', tr: 'İş notları' },
+  'notes.side.label': { en: 'Note at {time}', tr: '{time} için not' },
+  'notes.side.placeholder': { en: 'What should change at this second? Enter adds it', tr: 'Bu saniyede ne değişmeli? Enter ekler' },
+  'notes.side.hint': { en: 'The second is taken when you start typing; the video can keep playing. Shift+Enter: a new line', tr: 'Saniye yazmaya başladığında alınır; video oynamaya devam edebilir. Shift+Enter: yeni satır' },
+  'notes.side.add': { en: 'Add', tr: 'Ekle' },
+  'notes.side.now': { en: 'Take the playhead second again', tr: 'Oynatma çizgisinin saniyesini yeniden al' },
   'notes.badge': { en: '{n} notes to send', tr: 'Gönderilecek {n} not' },
   'notes.kind.label': { en: 'What the note asks for', tr: 'Not ne istiyor' },
   'notes.kind.fix': { en: 'Fix', tr: 'Düzelt' },

@@ -13,7 +13,7 @@ import type { ProjectPart } from './inspector/project-tab'
 export { FxTab } from './inspector/fx-tab'
 import { AgentTab } from './agent/AgentTab'
 import { CommandBox } from './agent/CommandBox'
-import { useAgentOn, useAgentTabShown } from './agent/useAgentShown'
+import { useAgentTabShown } from './agent/useAgentShown'
 import { useAgentStore } from '../agent/store'
 import { Tabs, useT, type TabItem } from '../ui'
 import { SectionScope } from '../ui/Section'
@@ -25,14 +25,19 @@ import { motionOff } from '../ui/motion'
 import { assetById } from '../types'
 import { clipScopeKind, scopeOf, type ScopeKind } from './inspector/scopes'
 
-type Tab = 'clip' | 'subs' | 'fx' | 'project' | 'tmpl' | 'notes' | 'agent'
+type Tab = 'notes' | 'clip' | 'subs' | 'fx' | 'project' | 'tmpl' | 'agent'
 /** The tabs drawn as cards (arayüz v4). */
 const CARD_TABS: ReadonlySet<Tab> = new Set<Tab>(['clip', 'subs', 'fx', 'project', 'tmpl'])
 
 
 export function Inspector({ onTranscribe }: { onTranscribe: () => void }): JSX.Element {
   const t = useT()
-  const [tab, setTab] = useState<Tab>('clip')
+  // Lumo: the Notes tab is the main one, open first. Picking a clip, a text
+  // or a template on the timeline opens its tab, except while Notes is open
+  // (a note is often written while clicking around the timeline).
+  const [tab, setTabState] = useState<Tab>('notes')
+  const setTab = (next: Tab): void => setTabState(next)
+  const jumpTo = (next: Tab): void => { if (tab !== 'notes') setTabState(next) }
   const [part, setPartState] = useState<ProjectPart>(() => {
     try {
       const saved = localStorage.getItem(PROJECT_PART_KEY)
@@ -59,7 +64,7 @@ export function Inspector({ onTranscribe }: { onTranscribe: () => void }): JSX.E
   const [lastSel, setLastSel] = useState<string | null>(null)
   if (primarySelected && primarySelected !== lastSel) {
     setLastSel(primarySelected)
-    if (!(tab === 'fx' && lookLayerPicked)) setTab('clip')
+    if (!(tab === 'fx' && lookLayerPicked)) jumpTo('clip')
   }
 
   // A transition picked on the timeline opens in the Clip tab (core polish T).
@@ -67,7 +72,7 @@ export function Inspector({ onTranscribe }: { onTranscribe: () => void }): JSX.E
   const [lastTrans, setLastTrans] = useState<string | null>(null)
   if (transSel !== lastTrans) {
     setLastTrans(transSel)
-    if (transSel) setTab('clip')
+    if (transSel) jumpTo('clip')
   }
 
   // Selecting a text/caption jumps straight to Subtitles, where its editor
@@ -96,8 +101,8 @@ export function Inspector({ onTranscribe }: { onTranscribe: () => void }): JSX.E
     // A shape's controls live in the Clip tab (as a selected transition's:
     // DENEME-4, worker W); text's live in Subtitles. Landing on the wrong one
     // is how a rectangle ended up showing font pickers.
-    if (primaryCaption && !primaryIsShape) setTab('subs')
-    if (primaryCaption && primaryIsShape) setTab('clip')
+    if (primaryCaption && !primaryIsShape) jumpTo('subs')
+    if (primaryCaption && primaryIsShape) jumpTo('clip')
   }
 
   // Same for a template block: its words and pictures open on the right.
@@ -105,20 +110,16 @@ export function Inspector({ onTranscribe }: { onTranscribe: () => void }): JSX.E
   const [lastTpl, setLastTpl] = useState<string | null>(null)
   if (tplSel !== lastTpl) {
     setLastTpl(tplSel)
-    if (tplSel) setTab('tmpl')
+    if (tplSel) jumpTo('tmpl')
   }
   const hasTemplates = useStore((s) => (s.project.templates?.length ?? 0) > 0)
-  if (tab === 'tmpl' && !hasTemplates) setTab('clip')
+  if (tab === 'tmpl' && !hasTemplates) setTab('notes')
   // Phase 3c.Y, K2: the Agent tab only while the agent is switched on, or
   // something of it waits for the user (a draft, a call, a restore point).
   const agentShown = useAgentTabShown()
   // (The badge is a count: no empty bubble when nothing waits to be sent.)
   const hasNotes = useStore((s) => (s.project.notes ?? []).some(isSendable))
-  if (tab === 'agent' && !agentShown) setTab('clip')
-  // DENEME-2 (the user's decision): work notes are for the agent; with agent
-  // access off their tab is not shown (the notes are kept).
-  const agentOn = useAgentOn()
-  if (tab === 'notes' && !agentOn) setTab('clip')
+  if (tab === 'agent' && !agentShown) setTab('notes')
   // The top bar's "Draft waits · Review" opens the Agent tab (DENEME-2).
   const wantAgent = useAgentStore((s) => s.openTab)
   // A call of the agent in flight: a thin line runs under its tab (DENEME-2, item 4).
@@ -135,7 +136,7 @@ export function Inspector({ onTranscribe }: { onTranscribe: () => void }): JSX.E
   if (noteKey !== lastNote) {
     setLastNote(noteKey)
     // (Not while watching: the tab stays as it was under the watch mode, IZLE-PLAN.md K4.)
-    if (noteKey && agentOn && !watching()) setTab('notes')
+    if (noteKey && !watching()) setTab('notes')
   }
 
   // Mask overlay 'auto' mode shows only while the Clip tab is open.
@@ -199,14 +200,14 @@ export function Inspector({ onTranscribe }: { onTranscribe: () => void }): JSX.E
   // Audio and Script live in Project now (its Sound and Script parts): four
   // tabs, plus Template while the project has one.
   const tabs: TabItem<Tab>[] = [
+    // Work notes (Lumo: first and always there).
+    { value: 'notes', label: t('insp.tab.notes'), hint: t('insp.tab.notes.hint'), badge: hasNotes ? <NotesTabBadge /> : undefined },
     { value: 'clip', label: t('insp.tab.clip'), hint: t('insp.tab.clip.hint') },
     { value: 'fx', label: t('insp.tab.look'), hint: t('insp.tab.look.hint') },
     // (A title picked: the tab holds its settings and says "Text". The same
     // tab, the same place: YAZI2-PLAN.md, addendum 7.)
     { value: 'subs', label: t('insp.tab.subs'), hint: t('insp.tab.subs.hint'), ...(titlePicked ? { label: t('yz.tab.text') } : {}) },
     ...(hasTemplates ? [{ value: 'tmpl' as Tab, label: t('insp.tab.tmpl'), hint: t('insp.tab.tmpl.hint') }] : []),
-    // Work notes (SnippStudio phase 1).
-    ...(agentOn ? [{ value: 'notes' as Tab, label: t('insp.tab.notes'), hint: t('insp.tab.notes.hint'), badge: hasNotes ? <NotesTabBadge /> : undefined }] : []),
     // The agent's own tab (phase 4B, amber): connection, draft, steps.
     ...(agentShown ? [{ value: 'agent' as Tab, label: t('agent.tab'), hint: t('agent.tabTitle'), agent: true }] : []),
     { value: 'project', label: t('insp.tab.project'), hint: t('insp.tab.project.hint') }

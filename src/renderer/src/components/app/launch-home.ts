@@ -9,8 +9,9 @@
 
 export const HOME_AT_LAUNCH_KEY = 'snipp-home-at-launch'
 
-export type LaunchSource = 'recovery' | 'project' | 'film'
-const SOURCES: readonly LaunchSource[] = ['recovery', 'project', 'film']
+export type LaunchSource = 'recovery' | 'project' | 'film' | 'video'
+// ('video': Lumo's `--edit-video=<file>`, the Claude Code plugin's way in.)
+const SOURCES: readonly LaunchSource[] = ['recovery', 'project', 'film', 'video']
 
 /** Pure: whether the Projects window opens, from the preference and what
  *  each source said (true: it has something; undefined: not known yet →

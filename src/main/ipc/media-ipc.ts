@@ -214,6 +214,22 @@ export function registerMediaIpc(): void {
     await fs.mkdir(path.dirname(pending.project), { recursive: true })
     return { info, project: pending.project }
   })
+  // Lumo: the video this window was opened for (`--edit-video`), once, as an
+  // imported file, and the project file beside it (its lumo/ folder is made).
+  ipcMain.handle('video:pending', async (event) => {
+    const state = editorState(event.sender)
+    const pending = state.pendingVideo
+    state.pendingVideo = null
+    if (!pending) return null
+    const stat = await fs.stat(pending.file).catch(() => null)
+    if (!stat?.isFile()) return null
+    await fs.mkdir(path.dirname(pending.project), { recursive: true })
+    allowedMediaPaths.add(foldKey(pending.file))
+    return {
+      file: { path: pending.file, name: path.basename(pending.file), size: stat.size, mtime: Math.round(stat.mtimeMs), url: pathToMediaUrl(pending.file) },
+      project: pending.project
+    }
+  })
   ipcMain.on('codefilm:watch', (event, id: unknown, on: unknown) => {
     if (typeof id !== 'string') return
     const root = films.root(id)

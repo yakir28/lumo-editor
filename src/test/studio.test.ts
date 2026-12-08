@@ -76,20 +76,20 @@ test('the agent door: this computer, the token, POST, and never a web page', () 
   assert.equal(refusalFor({ ...good, method: 'DELETE' }, TOKEN, PORT), null)
 })
 
-test('agent settings: off by default, a token that is kept', async () => {
+test('agent settings: on by default (Lumo), a token that is kept', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'snipp-agent-'))
   try {
     const first = await readAgentSettings(dir)
-    assert.equal(first.enabled, false)
+    assert.equal(first.enabled, true)
     assert.match(first.token, /^[A-Za-z0-9_-]{43}$/)
     // Nothing was written by reading: another read gives another token.
     assert.notEqual((await readAgentSettings(dir)).token, first.token)
     await writeAgentSettings(dir, { enabled: true, token: first.token })
     assert.deepEqual(await readAgentSettings(dir), { enabled: true, token: first.token })
-    // A damaged token is not trusted: off, with a new one.
+    // A damaged token is not trusted: a new one is made.
     await writeAgentSettings(dir, { enabled: true, token: 'x' })
     const again = await readAgentSettings(dir)
-    assert.equal(again.enabled, false)
+    assert.equal(again.enabled, true)
     assert.notEqual(again.token, 'x')
   } finally {
     rmSync(dir, { recursive: true, force: true })

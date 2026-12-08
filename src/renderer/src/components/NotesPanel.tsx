@@ -73,6 +73,78 @@ function TimeField({ value, label, onSet }: { value: number; label: string; onSe
   )
 }
 
+/** Lumo: the quick way to leave a note. Type what should change; the
+ *  second is the playhead's when typing starts (so the video can keep
+ *  playing), and Enter saves it as a "Fix" note at that second. The full
+ *  composer (a range, a kind, a drawing) stays one click away ("Note"). */
+function QuickNote(): JSX.Element {
+  const t = useT()
+  const now = useStore((s) => s.currentTime)
+  const writing = useStore((s) => !!s.noteDraft)
+  const [text, setText] = useState('')
+  const [at, setAt] = useState<number | null>(null)
+  const time = at ?? now
+  const add = (): void => {
+    const words = text.trim()
+    if (!words) return
+    const s = useStore.getState()
+    if (s.noteDraft) return
+    const sec = at ?? s.currentTime
+    s.startNoteDraft({ start: sec, end: sec })
+    s.patchNoteDraft({ text: words })
+    if (saveDraft()) {
+      setText('')
+      setAt(null)
+    }
+  }
+  return (
+    <div className="pn-box note-quick" role="group" aria-label={t('notes.side.label', { time: localNum(noteClock(time)) })}>
+      <div className="pn-row">
+        <Tooltip content={t('notes.side.now')}>
+          <Button variant="ghost" size="sm" className="note-quick-time is-mono" testid="notes.quick.time" onClick={() => setAt(useStore.getState().currentTime)}>
+            {t('notes.side.label', { time: localNum(noteClock(time)) })}
+          </Button>
+        </Tooltip>
+      </div>
+      <Tooltip content={t('notes.side.hint')}>
+        <TextArea
+          className="note-quick-text"
+          dir="auto"
+          testid="notes.quick.text"
+          value={text}
+          disabled={writing}
+          placeholder={t('notes.side.placeholder')}
+          label={t('notes.side.placeholder')}
+          onChange={(v) => {
+            if (!text && v && at === null) setAt(useStore.getState().currentTime)
+            if (!v) setAt(null)
+            setText(v)
+          }}
+          onKeyDown={(e) => {
+            e.stopPropagation()
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              add()
+            }
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              setText('')
+              setAt(null)
+              e.currentTarget.blur()
+            }
+          }}
+        />
+      </Tooltip>
+      <div className="pn-row">
+        <span className="pn-spacer" />
+        <Button variant="secondary" size="sm" icon="plus" testid="notes.quick.add" disabled={!text.trim() || writing} onClick={() => add()}>
+          {t('notes.side.add')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 /** The note being written. */
 function Composer(): JSX.Element | null {
   const t = useT()
@@ -404,6 +476,7 @@ export function NotesPanel(): JSX.Element {
           </Button>
         </Tooltip>
       )}
+      <QuickNote />
       <Composer />
       {shown.length > 0 ? (
         <div className="pn-list">

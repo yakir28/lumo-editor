@@ -34,7 +34,7 @@ const stamped = (request: Request): boolean => admitted(request.method, request.
 import { changedOnDisk, onePerPath, readDiskStamp, stampKey, writeFileAtomic } from './safe-write'
 import { backupProjectFile } from './backups'
 import { withRelativePaths } from './project-media'
-import { devUrl, rendererEntry, ourPage, trustedSender, renderWorker, ipcMain, allowedMediaPaths, knownProjectPaths, editorWindows, claimedRecoveryPaths, awakeHolds, awakeWatched, newEditorWindowState, rememberDiskStamp, editorState, ownerWindow, windowUsingProject, normalize, pathToMediaUrl, mediaUrlToPath, preloadPath, loadPage, allowProjectPath, focusEditorWindow } from './state'
+import { devUrl, rendererEntry, ourPage, trustedSender, renderWorker, ipcMain, allowedMediaPaths, knownProjectPaths, editorWindows, claimedRecoveryPaths, awakeHolds, awakeWatched, newEditorWindowState, rememberDiskStamp, editorState, ownerWindow, windowUsingProject, normalize, MEDIA_EXTENSIONS, pathToMediaUrl, mediaUrlToPath, preloadPath, loadPage, allowProjectPath, focusEditorWindow } from './state'
 import { films, serveMedia } from './media'
 
 import { registerModelIpc } from './models-ipc'
@@ -549,6 +549,7 @@ function projectPathFromArgv(argv: string[]): string | null {
  * one .snipp file are never safe, so that window is focused instead. */
 function openLaunchInEditor(argv: string[]): void {
   if (openFilmLaunch(argv)) return
+  if (openVideoLaunch(argv)) return
   const p = projectPathFromArgv(argv)
   if (p) {
     const key = foldKey(normalize(p))
@@ -587,6 +588,46 @@ function openFilmLaunch(argv: string[]): boolean {
   const win = createWindow(null)
   const state = editorWindows.get(win.webContents.id)
   if (state) state.pendingFilm = { folder, project: allowProjectPath(project) }
+  return true
+}
+
+/** Lumo: `--edit-video=<file>` (the Claude Code plugin's "edit this video").
+ *  The video's own project, <folder>/lumo/<name>.snipp, opens, or is focused
+ *  when a window has it open; with no project yet a new window puts the video
+ *  on the timeline and saves it there, so every video keeps its edits beside it. */
+export function videoArg(argv: readonly string[]): string | null {
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i] ?? ''
+    const v = /^--edit-video=/i.test(a) ? a.slice('--edit-video='.length) : a.toLowerCase() === '--edit-video' ? argv[i + 1] : undefined
+    const p = v?.replace(/^"(.*)"$/, '$1').trim()
+    if (p) return p
+  }
+  return null
+}
+
+export const videoProjectPath = (file: string): string => path.join(path.dirname(file), 'lumo', path.parse(file).name + '.snipp')
+
+function openVideoLaunch(argv: string[]): boolean {
+  const raw = videoArg(argv)
+  if (!raw || !isLocalFilePath(raw)) return false
+  const file = path.normalize(raw)
+  if (!MEDIA_EXTENSIONS.has(path.extname(file).toLowerCase()) || !existsSync(file)) return false
+  const project = videoProjectPath(file)
+  const key = foldKey(normalize(project))
+  for (const win of BrowserWindow.getAllWindows()) {
+    const state = editorWindows.get(win.webContents.id)
+    if (foldKey(state?.currentProjectPath) === key || foldKey(state?.pendingVideo?.project) === key) {
+      focusEditorWindow(win)
+      return true
+    }
+  }
+  if (existsSync(project)) {
+    createWindow(project)
+    return true
+  }
+  const win = createWindow(null)
+  const state = editorWindows.get(win.webContents.id)
+  if (state) state.pendingVideo = { file, project: allowProjectPath(project) }
   return true
 }
 
@@ -726,7 +767,7 @@ app.whenReady().then(() => {
     }
   })
   void agentHost.init()
-  if (!openFilmLaunch(process.argv)) createWindow(projectPathFromArgv(process.argv))
+  if (!openFilmLaunch(process.argv) && !openVideoLaunch(process.argv)) createWindow(projectPathFromArgv(process.argv))
   launches.ready()
 
   app.on('activate', () => {

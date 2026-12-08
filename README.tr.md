@@ -1,4 +1,4 @@
-# SnippStudio
+# Lumo
 
 [English](README.md)
 
@@ -11,7 +11,7 @@ Hesap yok, bulut yok, kullanım verisi toplama yok. Kurgu, altyazı, efektler ve
 dışa aktarma bilgisayarınızda yapılır; uygulamanın kendisi internete hiç
 çıkmaz.
 
-Windows · GPL-3.0-or-later · *SnippStudio bir çalışma adıdır.*
+Windows · GPL-3.0-or-later · *Lumo bir çalışma adıdır.*
 
 ![Çizelgesinde medya olan editör](docs/images/editor-tr.png)
 
@@ -52,24 +52,24 @@ Kullanım kılavuzunun tamamı [`docs/kullanim.md`](docs/kullanim.md)
 
 ## Ajanla çalışmak
 
-Üst çubukta **Ajan erişimi**'ni açın. SnippStudio yalnız
+Üst çubukta **Ajan erişimi**'ni açın. Lumo yalnız
 `127.0.0.1` üzerinde, anahtarla korunan küçük bir MCP sunucusu açar; ajan
 birkaç araç alır (`project`, `transcript`, `frames`, `changes`, `analyze`,
 `edit`, `notes`, `job`, `code_clip`). Düzenlemeleri tek bir taslakta toplanır:
 önizlenir, bir kısmı kabul edilir ya da reddedilir; "ajandan önceki hâle dön"
 tek geri alma adımıdır. Claude Code (ya da Codex) bir kez eklenir (**Ayarlar →
-Ajan bağlantısı** komutu kopyalar); sonra her Claude Code sohbeti, SnippStudio
-açıkken araçları görür. Ajan kendi sohbetinden çalışır: SnippStudio'nun kendi
+Ajan bağlantısı** komutu kopyalar); sonra her Claude Code sohbeti, Lumo
+açıkken araçları görür. Ajan kendi sohbetinden çalışır: Lumo'nun kendi
 terminali yoktur, hiçbir ajanı kendisi başlatmaz.
 
 | Ajan | Durum |
 |---|---|
 | Claude Code | sınandı |
 | Codex | deneysel, doğrulanmadı |
-| OpenCode | deneysel, doğrulanmadı (SnippStudio'nun verdiği ayarlarla siz başlatırsınız) |
+| OpenCode | deneysel, doğrulanmadı (Lumo'nun verdiği ayarlarla siz başlatırsınız) |
 | Antigravity | deneysel, gerçek bir kurulumla hiç denenmedi |
 
-Ajan sizin programınızdır, sizin hesabınızla çalışır: SnippStudio onun
+Ajan sizin programınızdır, sizin hesabınızla çalışır: Lumo onun
 anahtarlarını okumaz, saklamaz, yazmaz ve kendi başına hiçbir yapay zekâ
 çağrısı yapmaz. Ajana bir animasyonu nasıl çizeceğini de söylemez; ajanın
 yazdığı sayfayı oynatır. Ajana ne gider, ne gitmez:
@@ -77,7 +77,7 @@ yazdığı sayfayı oynatır. Ajana ne gider, ne gitmez:
 
 ## Kurulum
 
-Sürümler sayfasından kurulumu (`SnippStudio Setup <sürüm>.exe`) ya da zip'lenmiş
+Sürümler sayfasından kurulumu (`Lumo Setup <sürüm>.exe`) ya da zip'lenmiş
 klasörü indirin ve `SHA256SUMS.txt` ile karşılaştırın.
 
 - **Kurulum kod imzalı değildir**; Windows SmartScreen çalıştırmadan önce uyarır

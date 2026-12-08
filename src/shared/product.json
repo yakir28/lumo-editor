@@ -1,8 +1,8 @@
 {
-  "name": "SnippStudio",
-  "appId": "com.snippstudio.app",
+  "name": "Lumo",
+  "appId": "com.lumo.app",
   "agentId": "snipp",
   "projectExt": "snipp",
-  "inheritFrom": ["Snipp Dev", "Snipp"],
+  "inheritFrom": ["SnippStudio Dev", "SnippStudio", "Snipp Dev", "Snipp"],
   "legacyProfiles": ["AutoCut Studio", "autocut-studio"]
 }

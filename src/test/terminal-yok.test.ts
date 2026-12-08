@@ -97,7 +97,7 @@ test('Help and About open fixed files beside the program, in the window\'s langu
   assert.equal(helpFileName('license', 'en', false), 'LICENSE')
   assert.equal(besideProgram(false, 'x', '/repo'), '/repo')
   assert.equal(besideProgram(true, path.join('C:', 'Program Files', 'SnippStudio', 'SnippStudio.exe'), '/x', 'win32'), path.join('C:', 'Program Files', 'SnippStudio'))
-  assert.equal(besideProgram(true, path.join('/A', 'SnippStudio.app', 'Contents', 'MacOS', 'SnippStudio'), '/x', 'darwin'), path.join('/A', 'SnippStudio.app', 'Contents'))
+  assert.equal(besideProgram(true, path.join('/A', 'SnippStudio.app', 'Contents', 'MacOS', 'SnippStudio'), '/x', 'darwin'), path.join('/A', 'SnippStudio.app', 'Contents', 'Resources'))
   // Every file a source build opens is in the repository; the package carries docs/.
   for (const which of ['guide', 'agents', 'license', 'notices', 'licenses'] as const) {
     for (const lang of ['en', 'tr'] as const) assert.ok(existsSync(path.join(ROOT, helpFileName(which, lang, false))), `${which} ${lang}`)

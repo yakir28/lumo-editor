@@ -5,7 +5,7 @@
 // tools of agent-protocol.ts.
 //
 // Security (SECURITY-REVIEW.md, "Agent server"):
-// - Off unless the user turned it on (or launched with --agent).
+// - On from the first start in Lumo; the user can switch it off (it stays off).
 // - Listens on 127.0.0.1 only: nothing on the network can connect.
 // - Every request needs the secret token of this profile (agent.json).
 // - A request that carries an Origin header is refused: that is a web page in
@@ -48,7 +48,9 @@ export async function readAgentSettings(dir: string): Promise<AgentSettings> {
   } catch {
     /* no settings yet */
   }
-  return { enabled: false, token: newToken() }
+  // Lumo: on from the first start (notes for Claude are the main way of
+  // working). Still 127.0.0.1 only, with this profile's secret token.
+  return { enabled: true, token: newToken() }
 }
 
 /** Written readable by the user alone (phase 10a, P10: on macOS / Linux the

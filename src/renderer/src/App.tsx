@@ -38,7 +38,7 @@ import { projectDuration, isSubtitle } from './types'
 import { fitTimeline, zoomToRange } from './components/timeline/view-state'
 import { timelineDropAt } from './timeline/droptarget'
 import { codeFilms } from './media/codefilm'
-import { codeFilmImport, computeFilmstrip, importDroppedFiles, importMediaFiles, type ImportResult } from './media/import'
+import { codeFilmImport, computeFilmstrip, importDroppedFiles, importMediaFiles, importWrittenFiles, type ImportResult } from './media/import'
 import { startRecoveryWriter } from './media/recovery-writer'
 import { adoptRecovery, BackupFailedError, clearOwnRecovery, ChangedOnDiskError, openBackup, clearRecovery, enrichAsset, getLastProjectPath, NewerFormatError, openProject, openProjectByPath, readRecovery, releaseRecovery, repairSummary, saveProject, moveProjectPath, setLastProjectPath, setRecoveredProjectPath, writeRecovery } from './media/projectio'
 import type { RepairNote } from './model/repair'
@@ -651,6 +651,31 @@ export function App(): JSX.Element {
         }
         if (r.errors.length) showToast(r.errors.join(' · '), true)
         // (The new project gets its file: what is kept by its path goes along.)
+        moveProjectPath(pending.project)
+        await saveRef.current(true)
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : String(err), true)
+      }
+    })
+    // Lumo: a video handed over by the Claude Code plugin (`--edit-video`)
+    // with no project yet: it goes on the timeline and is saved beside it,
+    // in <folder>/lumo/, so the next "edit this video" opens the same project.
+    const pendingVideo = api?.takePendingVideo?.()
+    if (!pendingVideo) noteLaunch('video', false)
+    pendingVideo?.catch(() => noteLaunch('video', false))
+    void pendingVideo?.then(async (pending) => {
+      noteLaunch('video', !!pending)
+      if (!pending) return
+      setShowProjects(false)
+      try {
+        const r = await importWrittenFiles([pending.file])
+        const s = useStore.getState()
+        s.setProjectName(pending.file.name.replace(/\.[^.]+$/, ''))
+        const video = s.addAssets(r.assets)[0]
+        // (The canvas takes the video's own size: a vertical video stays vertical.)
+        if (video?.width && video.height) useStore.getState().setSettings({ width: video.width, height: video.height })
+        if (video) useStore.getState().addToTimeline(video.id)
+        if (r.errors.length) showToast(r.errors.join(' · '), true)
         moveProjectPath(pending.project)
         await saveRef.current(true)
       } catch (err) {
